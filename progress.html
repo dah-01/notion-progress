@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1f1f1f;
+    --muted: #a7a7a7;
+    --faint: #dcdcdc;
+    --accent: #d8453a;     /* 달력과 같은 빨간 마커 */
+    --hand: "Gaegu", "Comic Sans MS", cursive;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--hand);
+    overflow: hidden;
+  }
+  body { container-type: size; padding: clamp(4px, 1.4cqmin, 10px); }
+
+  .card {
+    position: relative;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    padding: clamp(12px, 5cqmin, 40px);
+  }
+  .border {
+    position: absolute; inset: 2px;
+    width: calc(100% - 4px); height: calc(100% - 4px);
+    pointer-events: none; overflow: visible;
+  }
+  .border rect { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+  /* ── 헤더 ── */
+  .title {
+    flex: none;
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(20px, 8cqmin, 56px);
+    line-height: 1.1;
+    isolation: isolate;
+  }
+  .title .m { position: relative; display: inline-block; color: var(--accent); }
+  .title .m::after {
+    content: "";
+    position: absolute; left: -4%; right: -4%; bottom: 6%;
+    height: 32%;
+    background: var(--accent); opacity: .22;
+    border-radius: 40% 60% 50% 45%;
+    transform: rotate(-2deg);
+    z-index: -1;
+  }
+  .sub {
+    flex: none;
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(11px, 3.4cqmin, 22px);
+    color: var(--muted);
+    margin-top: clamp(2px, 0.8cqmin, 6px);
+  }
+  .wave {
+    flex: none; width: 100%;
+    height: clamp(4px, 1.4cqmin, 10px);
+    margin: clamp(8px, 3cqmin, 22px) 0 clamp(4px, 1.4cqmin, 10px);
+  }
+  .wave path { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+
+  /* ── 진행률 줄 ── */
+  .rows {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: clamp(8px, 3cqmin, 22px);
+  }
+  .row { display: flex; flex-direction: column; gap: clamp(2px, 1cqmin, 8px); }
+  .label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-weight: 700;
+    font-size: clamp(13px, 4.4cqmin, 30px);
+    line-height: 1;
+  }
+  .label .pct { font-size: 1.1em; }
+  .label .pct small { font-size: 0.65em; color: var(--muted); margin-left: 0.1em; }
+  .label .note { font-size: 0.7em; color: var(--muted); margin-left: 0.4em; font-weight: 400; }
+
+  .bar {
+    position: relative;
+    height: clamp(14px, 5.6cqmin, 40px);
+  }
+  .bar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* 빨간 빗금으로 칠한 채움 */
+  .fill-wrap {
+    position: absolute;
+    left: 3px; top: 3px; bottom: 3px;
+    width: 0;
+    border-radius: 999px 40% 40% 999px / 999px 60% 60% 999px;
+    overflow: hidden;
+    transition: width 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+  .fill-wrap::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: var(--accent);
+    opacity: .9;
+  }
+  .fill-wrap::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 2px, transparent 2px 7px);
+  }
+  .outline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+  .head { flex: none; }
+
+  /* ── 가로로 긴 블록: 왼쪽 제목 + 오른쪽 바 한 줄 배치 ── */
+  @container (min-aspect-ratio: 2 / 1) {
+    .card {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(12px, 6cqh, 40px);
+      padding: clamp(8px, 9cqh, 28px) clamp(14px, 12cqh, 40px);
+    }
+    .wave { display: none; }
+    .head {
+      padding-right: clamp(12px, 6cqh, 40px);
+      border-right: 2px dashed var(--faint);
+    }
+    .title { text-align: left; font-size: clamp(18px, 24cqh, 56px); white-space: nowrap; }
+    .sub { text-align: left; font-size: clamp(10px, 9cqh, 20px); white-space: nowrap; }
+    .rows { gap: clamp(4px, 8cqh, 20px); }
+    .row { gap: clamp(1px, 2.5cqh, 6px); }
+    .label { font-size: clamp(12px, 12cqh, 28px); }
+    .bar { height: clamp(10px, 13cqh, 32px); }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="border" preserveAspectRatio="none"><rect x="0" y="0" width="100%" height="100%" rx="14"/></svg>
+
+    <div class="head">
+      <div class="title" id="title"></div>
+      <div class="sub" id="sub"></div>
+    </div>
+
+    <svg class="wave" viewBox="0 0 400 10" preserveAspectRatio="none"><path d="M2 5 Q 12 1 22 5 T 42 5 T 62 5 T 82 5 T 102 5 T 122 5 T 142 5 T 162 5 T 182 5 T 202 5 T 222 5 T 242 5 T 262 5 T 282 5 T 302 5 T 322 5 T 342 5 T 362 5 T 382 5 T 398 5"/></svg>
+
+    <div class="rows" id="rows"></div>
+  </div>
+
+<script>
+  // 손으로 그린 듯 살짝 울퉁불퉁한 알약 모양 테두리
+  const OUTLINE = `<svg viewBox="0 0 400 40" preserveAspectRatio="none"><path class="outline" d="M20 2.5 C 120 1.2, 260 3.4, 380 2 C 392 2.5, 398 11, 397.5 20 C 397 30, 391 38, 379 37.6 C 260 38.6, 130 36.8, 21 38 C 8 37.5, 2.5 29, 2.6 20 C 2.8 10, 9 2.6, 20 2.5 Z"/></svg>`;
+
+  const ROWS = [
+    { key: "year",  name: "올해" },
+    { key: "month", name: "이번 달" },
+  ];
+
+  const rowsEl = document.getElementById("rows");
+  ROWS.forEach(r => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      <div class="label"><span>${r.name}<span class="note" id="${r.key}-note"></span></span><span class="pct" id="${r.key}-pct"></span></div>
+      <div class="bar"><div class="fill-wrap" id="${r.key}-fill"></div>${OUTLINE}</div>`;
+    rowsEl.appendChild(row);
+  });
+
+  function frac(start, end, now) { return Math.min(1, Math.max(0, (now - start) / (end - start))); }
+
+  function update() {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+
+    const yS = new Date(y, 0, 1), yE = new Date(y + 1, 0, 1);
+    const mS = new Date(y, m, 1), mE = new Date(y, m + 1, 1);
+    const dS = new Date(y, m, d), dE = new Date(y, m, d + 1);
+
+    const p = { year: frac(yS, yE, now), month: frac(mS, mE, now) };
+
+    const daysLeft = Math.ceil((yE - dS) / 86400000) - 1;
+    const notes = {
+      year: `${daysLeft}일 남음`,
+      month: `${Math.round((mE - dS) / 86400000) - 1}일 남음`
+    };
+
+    for (const k in p) {
+      const v = p[k] * 100;
+      document.getElementById(`${k}-pct`).innerHTML = `${Math.floor(v)}<small>%</small>`;
+      document.getElementById(`${k}-note`).textContent = notes[k];
+      document.getElementById(`${k}-fill`).style.width = `calc((100% - 6px) * ${p[k]})`;
+    }
+
+    document.getElementById("title").innerHTML = `${y}년의 <span class="m">${Math.floor(p.year * 100)}%</span>`;
+    document.getElementById("sub").textContent = `올해의 ${Math.ceil((dE - yS) / 86400000)}번째 날`;
+  }
+
+  update();
+  setInterval(update, 30 * 1000);
+</script>
+</body>
+</html>
