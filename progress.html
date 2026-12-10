@@ -119,26 +119,26 @@
 
   .head { flex: none; }
 
-  /* ── 가로로 긴 블록: 왼쪽 제목 + 오른쪽 바 한 줄 배치 ── */
-  @container (min-aspect-ratio: 2 / 1) {
-    .card {
-      flex-direction: row;
-      align-items: center;
-      gap: clamp(12px, 6cqh, 40px);
-      padding: clamp(8px, 9cqh, 28px) clamp(14px, 12cqh, 40px);
-    }
-    .wave { display: none; }
-    .head {
-      padding-right: clamp(12px, 6cqh, 40px);
-      border-right: 2px dashed var(--faint);
-    }
-    .title { text-align: left; font-size: clamp(18px, 24cqh, 56px); white-space: nowrap; }
-    .sub { text-align: left; font-size: clamp(10px, 9cqh, 20px); white-space: nowrap; }
-    .rows { gap: clamp(4px, 8cqh, 20px); }
-    .row { gap: clamp(1px, 2.5cqh, 6px); }
-    .label { font-size: clamp(12px, 12cqh, 28px); }
-    .bar { height: clamp(10px, 13cqh, 32px); }
+  /* ── 항상 가로 배치: 왼쪽 제목(세로 가운데) + 오른쪽 그래프 ── */
+  .card {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(12px, min(6cqh, 4cqw), 40px);
+    padding: clamp(8px, min(9cqh, 4cqw), 28px) clamp(14px, min(12cqh, 5cqw), 40px);
   }
+  .wave { display: none; }
+  .head {
+    align-self: stretch;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-right: clamp(12px, min(6cqh, 4cqw), 40px);
+    border-right: 2px dashed var(--faint);
+  }
+  .title { text-align: left; font-size: clamp(16px, min(24cqh, 6.5cqw), 56px); white-space: nowrap; }
+  .sub { text-align: center; font-size: clamp(10px, min(9cqh, 2.6cqw), 20px); white-space: nowrap; }
+  .rows { flex: 1; min-width: 0; align-self: stretch; gap: clamp(4px, min(8cqh, 3cqw), 20px); }
+  .row { gap: clamp(1px, min(2.5cqh, 1cqw), 6px); }
+  .label { font-size: clamp(12px, min(12cqh, 3.6cqw), 28px); }
+  .bar { height: clamp(10px, min(13cqh, 3.8cqw), 32px); }
 </style>
 </head>
 <body>
